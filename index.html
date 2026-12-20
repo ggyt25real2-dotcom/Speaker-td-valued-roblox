@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>VOCAS - 3D Gaming Platform</title>
+    <!-- Иконки для меню -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #080810;
+            --panel-bg: rgba(15, 15, 28, 0.9);
+            --primary: #ff3366;
+            --primary-glow: rgba(255, 51, 102, 0.4);
+            --accent: #00c6ff;
+            --text-color: #ffffff;
+            --text-muted: #8a8ab0;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        /* 3D Фон */
+        #canvas3d {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* Главный интерфейс поверх 3D */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            display: grid;
+            grid-template-columns: 240px 1fr 300px;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas: 
+                "header header header"
+                "sidebar main chat";
+            pointer-events: none; /* Пропускает клики сквозь пустые зоны к 3D */
+        }
+
+        /* Все интерактивные панели включают клики обратно */
+        .interactive-panel {
+            pointer-events: auto;
+            background: var(--panel-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            z-index: 11;
+        }
+
+        /* --- ШАПКА --- */
+        header {
+            grid-area: header;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--primary);
+            text-shadow: 0 0 15px var(--primary-glow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* --- БОКОВОЙ САЙДБАР --- */
+        sidebar {
+            grid-area: sidebar;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 10px;
+            gap: 8px;
+            border-right: 1px solid var(--border);
+        }
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 12px 15px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s ease;
+        }
+        .nav-btn i {
+            font-size: 18px;
+            width: 24px;
+        }
+        .nav-btn:hover, .nav-btn.active {
+            color: #fff;
+            background: rgba(255, 51, 102, 0.15);
+            box-shadow: inset 4px 0 0 var(--primary);
+        }
+
+        /* --- ЦЕНТРАЛЬНАЯ ЧАСТЬ (КОНТЕНТ) --- */
+        main {
+            grid-area: main;
+            padding: 25px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+            margin-bottom: 5px;
+        }
+
+        /* Сетка плейсов (Игр) */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 15px;
+        }
+        .game-card {
+            background: rgba(20, 20, 35, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent);
+            box-shadow: 0 5px 15px rgba(0, 198, 255, 0.2);
+        }
+        .game-icon {
+            font-size: 36px;
+            color: var(--accent);
+            background: rgba(0, 198, 255, 0.1);
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .game-card h3 {
+            font-size: 14px;
+            font-weight: 700;
+        }
+        .game-card p {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        /* --- БОКОВОЙ ЧАТ / ДРУЗЬЯ --- */
+        aside {
+            grid-area: chat;
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 15px;
+        }
+        .friends-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            max-height: 200px;
+        }
+        .friend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.03);
+            padding: 8px;
+            border-radius: 8px;
+        }
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #2ecc71;
+            border-radius: 50%;
+        }
+
+        /* Чат */
+        .chat-box {
+            flex-grow: 1;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .chat-messages {
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+            max-height: 250px;
+        }
+        .chat-input-area {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .chat-input {
+            flex-grow: 1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px;
+            color: #fff;
+            font-size: 13px;
+        }
+
+        /* --- ОКНА МОДАЛОК (Аватар, Настройки, Вход) --- */
+        .modal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            max-width: 450px;
+            background: #0f0f1c;
+            border: 2px solid var(--primary);
+            border-radius: 20px;
+            padding: 25px;
+            z-index: 100;
+            display: none;
+            box-shadow: 0 0 35px var(--primary-glow);
+            pointer-events: auto;
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .close-btn {
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-muted);
+            background: none;
+            border: none;
+        }
+        .close-btn:hover { color: #fff; }
+
+        /* Кастомизация */
+        .setting-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        input[type="color"] {
+            border: none;
+            width: 45px;
+            height: 35px;
+            border-radius: 8px;
+            cursor: pointer;
+            background: none;
+        }
+        input[type="range"] {
+            accent-color: var(--primary);
+        }
+
+        /* --- ИГРОВОЙ ИНТЕРФЕЙС (HUD) --- */
+        #game-hud {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 15;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            pointer-events: none;
+        }
+        .hud-btn {
+            pointer-events: auto;
+            background: rgba(255, 51, 102, 0.8);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .hud-btn:hover {
+            background: var(--primary);
+        }
+
+        /* Виртуальные джойстики для телефона */
+        #mobile-controls {
+            position: absolute;
+            bottom: 30px;
+            left: 0;
+            width: 100%;
+            display: none;
+            justify-content: space-between;
+            padding: 0 40px;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .joystick-zone {
+            width: 110px;
+            height: 110px;
+            background: rgba(255,255,255,0.08);
+            border-radius: 50%;
+            position: relative;
+            pointer-events: auto;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .joystick-handle {
+            width: 44px;
+            height: 44px;
+            background: var(--primary);
+            border-radius: 50%;
+            position: absolute;
+            top: 31px;
+            left: 31px;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .action-btn {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 198, 255, 0.7);
+            border: 2px solid var(--accent);
+            border-radius: 50%;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+            font-size: 14px;
+            box-shadow: 0 0 15px rgba(0, 198, 255, 0.4);
+        }
+
+        /* Обычные кнопки */
+        .btn {
+            background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+        .btn-accent {
+            background: linear-gradient(135deg, #00c6ff, #0072ff);
+            border: none;
+        }
+        .btn-accent:hover {
+            background: #00f0ff;
+        }
+
+        /* Адаптивность для телефонов */
+        @media (max-width: 900px) {
+            #ui-layer {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60px 1fr;
+                grid-template-areas: 
+                    "header"
+                    "main";
+            }
+            sidebar, aside {
+                display: none; /* Скрываем боковые панели на маленьких экранах */
+            }
+        }
+    </style>
+    <!-- Подключаем 3D-библиотеку Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+    <!-- 3D Окно игры -->
+    <canvas id="canvas3d"></canvas>
+
+    <!-- Основной интерфейс VOCAS -->
+    <div id="ui-layer">
+        <!-- Шапка -->
+        <header class="interactive-panel">
+            <div class="logo"><i class="fa-solid fa-cube"></i> VOCAS</div>
+            <button class="btn btn-accent" onclick="openModal('authModal')"><i class="fa-solid fa-user"></i> Войти</button>
+        </header>
+
+        <!-- Левый Сайдбар -->
+        <sidebar class="interactive-panel">
+            <button class="nav-btn active"><i class="fa-solid fa-gamepad"></i> Игры</button>
+            <button class="nav-btn" onclick="openModal('avatarModal')"><i class="fa-solid fa-shirt"></i> Аватар</button>
+            <button class="nav-btn" onclick="openModal('settingsModal')"><i class="fa-solid fa-sliders"></i> Настройки</button>
+            <button class="nav-btn" onclick="alert('Экономика и магазин в разработке!')"><i class="fa-solid fa-coins"></i> Донат & Магазин</button>
+        </sidebar>
+
+        <!-- Главный Контент (Плейсы) -->
+        <main class="interactive-panel" id="main-content">
+            <h2 class="section-title">Выбери плейс для игры</h2>
+            <div class="games-grid">
+                <!-- Плейс 1: Паркур -->
+                <div class="game-card" onclick="startGame('Паркур (ОББИ)')">
+                    <div class="game-icon"><i class="fa-solid fa-person-running"></i></div>
+                    <h3>Паркур (ОББИ)</h3>
+                    <p>Пройди полосу препятствий</p>
+                </div>
+                <!-- Плейс 2: Город -->
+                <div class="game-card" onclick="alert('Плейс Город загружается...')">
+                    <div class="game-icon" style="color: #2ecc71; background: rgba(46,204,113,0.1);"><i class="fa-solid fa-city"></i></div>
+                    <h3>Город</h3>
+                    <p>Исследуй мегаполис</p>
+                </div>
+                <!-- Плейс 3: Выживание -->
+                <div class="game-card" onclick="alert('Режим Выживания временно недоступен')">
+                    <div class="game-icon" style="color: #e74c3c; background: rgba(231,76,60,0.1);"><i class="fa-solid fa-skull-crossbones"></i></div>
+                    <h3>Выживание</h3>
+                    <p>Продержись 100 дней</p>
+                </div>
+                <!-- Другие 7 плейсов -->
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #f1c40f; background: rgba(241,196,15,0.1);"><i class="fa-solid fa-pickaxe"></i></div>
+                    <h3>Шахтер</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #9b59b6; background: rgba(155,89,182,0.1);"><i class="fa-solid fa-dog"></i></div>
+                    <h3>Симулятор Питомцев</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #e67e22; background: rgba(230,126,34,0.1);"><i class="fa-solid fa-car"></i></div>
+                    <h3>Гонки</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #1abc9c; background: rgba(26,188,156,0.1);"><i class="fa-solid fa-shield-halved"></i></div>
+                    <h3>PvP Арена</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #e84393; background: rgba(232,67,147,0.1);"><i class="fa-solid fa-industry"></i></div>
+                    <h3>Tycoon (Магнат)</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #4a69bd; background: rgba(74,105,189,0.1);"><i class="fa-solid fa-hammer"></i></div>
+                    <h3>Песочница</h3>
+                </div>
+                <div class="game-card" onclick="alert('Будет доступно в Бета-версии!')">
+                    <div class="game-icon" style="color: #60a3bc; background: rgba(96,163,188,0.1);"><i class="fa-solid fa-code"></i></div>
+                    <h3>Редактор</h3>
+                </div>
+            </div>
+        </main>
+
+        <!-- Правый Сайдбар (Чат и Друзья) -->
+        <aside class="interactive-panel">
+            <h3 style="font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px;"><i class="fa-solid fa-user-group"></i> Друзья онлайн</h3>
+            <div class="friends-list">
+                <div class="friend-item">
+                    <div class="status-dot"></div>
+                    <span>AlexPro_99</span>
+                </div>
+                <div class="friend-item">
+                    <div class="status-dot"></div>
+                    <span>RobloxLover</span>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px;"><i class="fa-solid fa-comments"></i> Глобальный Чат</h3>
+            <div class="chat-box">
+                <div class="chat-messages" id="chatMsg">
+                    <div><b>[AlexPro_99]:</b> Кто в ОББИ?</div>
+                    <div><b>[RobloxLover]:</b> Платформа VOCAS топ!</div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Написать...">
+                    <button class="btn" style="padding: 5px 10px;" onclick="sendMockMsg()"><i class="fa-solid fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- HUD Игры (появляется только во время игры) -->
+    <div id="game-hud">
+        <button class="hud-btn" onclick="exitGame()"><i class="fa-solid fa-house-user"></i> Выйти в меню</button>
+        <div></div> <!-- Пустой блок для распределения flex -->
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Вход -->
+    <div id="authModal" class="modal">
+        <div class="modal-header">
+            <h3>Авторизация</h3>
+            <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+        </div>
+        <input type="text" style="width:100%; padding:10px; margin-bottom:10px; background:#1c1c30; border:1px solid var(--border); color:#fff;" placeholder="Логин">
+        <input type="password" style="width:100%; padding:10px; margin-bottom:15px; background:#1c1c30; border:1px solid var(--border); color:#fff;" placeholder="Пароль">
+        <button class="btn btn-accent" style="width: 100%; justify-content: center;" onclick="alert('Вход выполнен!'); closeModal('authModal');">Войти</button>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: Аватар -->
+    <div id="avatarModal" class="modal">
+        <div class="modal-header">
+            <h3>Редактор Персонажа</h3>
+            <button class="close-btn" onclick="closeModal('avatarModal')">&times;</button>
+        </div>
+        <div class="setting-row">
+            <span>Цвет головы:</span>
+            <input type="color" id="colorHead" value="#ffdbac" onchange="updateAvatarColor('head', this.value)">
+        </div>
+        <div class="setting-row">
+            <span>Цвет тела:</span>
+            <input type="color" id="colorTorso" value="#0072ff" onchange="updateAvatarColor('torso', this.value)">
+        </div>
+        <div class="setting-row">
+            <span>Цвет ног:</span>
+            <input type="color" id="colorLegs" value="#111111" onchange="updateAv
