@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Speaker TD Valued</title>
+<meta name="claude:search" content="Speaker TD Valued: прайс-лист предметов в игровой валюте (гемы) на чёрном фоне. Поиск, фильтры по редкости, сортировка по цене. Отдельная страница калькулятор обмена предметов, переход через меню из трёх полосок. Похоже на справочник цен для трейдинга в играх.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#000;--card:#0f0f14;--card2:#16161d;--text:#f2f3fa;--muted:#8a8da6;--line:#23242f;--accent:#8b6cff;--gem:#3fd0f0;color-scheme:dark;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(0,0,0,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.burger{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;cursor:pointer;padding:0}
+.burger span{display:block;width:20px;height:2px;border-radius:2px;background:var(--text)}
+h1{font-size:20px;margin:0;letter-spacing:.2px;background:linear-gradient(90deg,#fff,var(--accent) 80%,var(--gem));-webkit-background-clip:text;background-clip:text;color:transparent}
+.count{margin-left:auto;font-size:13px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:4px 10px}
+.count.hide{display:none}
+main{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.page{display:none}
+.page.on{display:block}
+.sub{display:none}
+.sub.on{display:block}
+.ph{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.ph h2{margin:0;font-size:22px;flex:1}
+.ph p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.search{position:relative;margin-bottom:12px}
+.search input{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 40px;outline:none}
+.search input:focus{border-color:var(--accent)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:2}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;flex:1;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;font:inherit;font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer}
+.chip.on{color:#fff;background:var(--accent);border-color:var(--accent)}
+select{font:inherit;font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.list{display:grid;gap:10px}
+.card{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:16px;padding:14px;animation:in .3s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.rank{width:30px;height:30px;border-radius:9px;background:var(--bg);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--muted);flex:none}
+.info{flex:1;min-width:0}
+.name{font-weight:600;line-height:1.25}
+.tags{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.tag.shiny{--c:#ffd84d}
+.price{font-weight:800;font-size:18px;color:var(--gem);white-space:nowrap;text-shadow:0 0 14px color-mix(in srgb,var(--gem) 45%,transparent)}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+input[type=range]{width:100%;accent-color:var(--accent);margin:8px 0 2px}
+.trange{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.trow{display:flex;gap:10px;margin-bottom:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.tl{flex:none;width:56px;display:grid;place-items:center;font-size:26px;font-weight:900;color:#000}
+.tit{flex:1;display:flex;flex-wrap:wrap;gap:8px;padding:10px 10px 10px 0;align-items:center;min-height:64px}
+.tu{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tu b{display:block;font-size:13px}
+.tu small{color:var(--gem);font-size:12px}
+.note{color:var(--muted);font-size:13px;line-height:1.5;margin-top:14px}
+.tr{font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tr.up{color:#3ddc97;background:rgba(61,220,151,.12);border-color:rgba(61,220,151,.4)}
+.tr.down{color:#ff5d73;background:rgba(255,93,115,.12);border-color:rgba(255,93,115,.4)}
+/* menu */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s;z-index:40}
+.overlay.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;left:0;width:min(320px,86vw);background:var(--card);border-right:1px solid var(--line);transform:translateX(-100%);transition:transform .28s ease;z-index:50;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 16px;overflow-y:auto;visibility:hidden}
+.drawer.open{transform:none;visibility:visible}
+.dh{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.dh h2{margin:0;font-size:19px;flex:1}
+.x{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:17px;cursor:pointer;padding:0}
+.mi{width:100%;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;margin-bottom:10px}
+.mi .ic{font-size:22px;width:42px;height:42px;border-radius:12px;background:var(--card2);display:grid;place-items:center;flex:none}
+.mi .t{flex:1}
+.mi b{display:block;font-size:16px}
+.mi small{color:var(--muted)}
+.mi.active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--bg))}
+/* calculator */
+.side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.side h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between}
+.side h3 span{color:var(--gem)}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ln{font-size:14px;font-weight:600}
+.ln small{display:block;color:var(--gem);font-weight:500;margin-top:2px}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--text);font-size:18px;cursor:pointer;padding:0}
+.none{color:var(--muted);font-size:13px;padding:6px 0}
+.addbtn{width:100%;margin-top:10px;font:inherit;font-size:14px;font-weight:600;color:#fff;background:var(--accent);border:0;border-radius:12px;padding:12px;cursor:pointer}
+.pc{width:100%;font:inherit;color:var(--text);text-align:left;cursor:pointer}
+.pc:active{border-color:var(--accent)}
+.x2{flex:none;width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;cursor:pointer;padding:0}
+.res{border-radius:16px;padding:18px;text-align:center;font-weight:700;border:1px solid var(--line);color:var(--muted);line-height:1.4}
+.res.win{color:#3ddc97;background:rgba(61,220,151,.1);border-color:rgba(61,220,151,.4)}
+.res.lose{color:#ff5d73;background:rgba(255,93,115,.1);border-color:rgba(255,93,115,.4)}
+.res.even{color:#ffd84d;background:rgba(255,216,77,.1);border-color:rgba(255,216,77,.4)}
+.reset{width:100%;margin-top:12px;font:inherit;font-size:14px;color:var(--muted);background:transparent;border:1px solid var(--line);border-radius:12px;padding:11px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<button type="button" class="burger" id="burger" aria-label="Меню"><span></span><span></span><span></span></button>
+<h1>Speaker TD Valued</h1>
+<div class="count" id="count"></div>
+</header>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer">
+<div class="dh"><h2>Меню</h2><button type="button" class="x" id="close1" aria-label="Закрыть">✕</button></div>
+<button type="button" class="mi active" id="mi-prices"><span class="ic">💎</span><span class="t"><b>Цены</b><small>Список предметов</small></span></button>
+<button type="button" class="mi" id="mi-calc"><span class="ic">🧮</span><span class="t"><b>Калькулятор</b><small>Обмен предметов</small></span></button>
+<button type="button" class="mi" id="mi-tier"><span class="ic">🏆</span><span class="t"><b>Тир-лист</b><small>Цена и динамика</small></span></button>
+</aside>
+
+<main class="page on" id="pg-prices">
+<div class="search">
+<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<input id="q" type="search" placeholder="Поиск предмета…" aria-label="Поиск">
+</div>
+<div class="row">
+<div class="chips" id="chips"></div>
+<select id="s" aria-label="Сортировка">
+<option value="desc">Дороже</option>
+<option value="asc">Дешевле</option>
+<option value="name">А–Я</option>
+</select>
+</div>
+<div class="list" id="list"></div>
+</main>
+
+<main class="page" id="pg-calc">
+<div class="sub on" id="c-main">
+<div class="ph"><div style="flex:1"><h2>🧮 Калькулятор</h2><p>Обмен предметов: кто в плюсе</p></div></div>
+<section class="side"><h3>Я отдаю <span id="t-give">0 💎</span></h3><div id="l-give"></div><button type="button" class="addbtn" id="a-give">+ Добавить предмет</button></section>
+<section class="side"><h3>Мне дают <span id="t-get">0 💎</span></h3><div id="l-get"></div><button type="button" class="addbtn" id="a-get">+ Добавить предмет</button></section>
+<div class="res" id="res"></div>
+<button type="button" class="reset" id="reset">Сбросить</button>
+</div>
+<div class="sub" id="c-pick">
+<div class="ph"><button type="button" class="x2" id="pick-back" aria-label="Назад">←</button><h2 id="pick-title">Выберите предмет</h2></div>
+<div class="list" id="pick-list"></div>
+</div>
+</main>
+
+<main class="page" id="pg-tier">
+<div class="ph"><div style="flex:1"><h2>🏆 Тир-лист</h2><p>Оценка по цене и динамике цены</p></div></div>
+<section class="side"><h3>Что важнее? <span id="tw-l"></span></h3><input type="range" id="tw" min="0" max="100" step="5" value="60" aria-label="Вес цены"><div class="trange"><span>Динамика</span><span>Цена</span></div></section>
+<div id="tier-rows"></div>
+<p class="note">Цена считается по шкале от самого дешёвого до самого дорогого юнита. Динамика: 📈 растёт даёт максимум баллов, ➖ стабильно половину, 📉 падает ноль. Ползунок меняет, что важнее.</p>
+</main>
+
+<script>
+// Чтобы добавить предмет, допишите строку в этот список
+var ITEMS=[
+{name:"TV Spider",rarity:"Mythic",shiny:false,price:1040},
+{name:"TV Spider",rarity:"Exclusive",shiny:false,price:4500},
+{name:"TV Titan",rarity:"Mythic",shiny:false,price:480},
+{name:"Speaker Titan",rarity:"Mythic",shiny:false,price:320},
+{name:"Camera Car",rarity:"Legendary",shiny:false,price:40},
+{name:"Speaker Spider",rarity:"Legendary",shiny:false,price:36},
+{name:"Dark Speaker",rarity:"Legendary",shiny:false,price:25},
+{name:"Helicopter Camera",rarity:"Exclusive",shiny:false,price:75},
+{name:"Spiker Helicopter",rarity:"Exclusive",shiny:false,price:190},
+{name:"TV Helicopter",rarity:"Exclusive",shiny:false,price:1500}
+];
+var COLORS={Mythic:"#ff4d6d",Exclusive:"#8b6cff",Legendary:"#ff9f43"};
+function grp(i){return i.rarity||"Другие"}
+function $(id){return document.getElementById(id)}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function fmt(n){return n.toLocaleString("ru-RU")}
+function label(i){return i.name+(i.rarity?" "+i.rarity:"")+(i.shiny?" Shiny":"")}
+function trendOf(i){
+  if(/^TV Spider/.test(i.name))return "up";
+  if(/Helicopter/.test(i.name))return "down";
+  if(i.rarity==="Legendary"||i.rarity==="Mythic")return "flat";
+  return "";
+}
+var TREND={up:["📈","Растёт"],down:["📉","Падает"],flat:["➖","Стабильно"]};
+function trendTag(i){var k=trendOf(i),t=TREND[k];return t?'<span class="tr '+k+'">'+t[0]+' '+t[1]+'</span>':""}
+function tags(i){return (i.rarity?'<span class="tag">'+esc(i.rarity)+'</span>':"")+(i.shiny?'<span class="tag shiny">✨ Shiny</span>':"")+trendTag(i)}
+
+/* ===== страницы и меню ===== */
+function toggle(open){
+  $("drawer").classList.toggle("open",open);
+  $("overlay").classList.toggle("open",open);
+}
+function showPage(name){
+  $("pg-prices").className="page"+(name==="prices"?" on":"");
+  $("pg-calc").className="page"+(name==="calc"?" on":"");
+  $("mi-prices").className="mi"+(name==="prices"?" active":"");
+  $("mi-calc").className="mi"+(name==="calc"?" active":"");
+  $("pg-tier").className="page"+(name==="tier"?" on":"");
+  $("mi-tier").className="mi"+(name==="tier"?" active":"");
+  if(name==="tier")drawTier();
+  $("count").className="count"+(name==="prices"?"":" hide");
+  if(name==="calc")showSub("main");
+  toggle(false);
+  window.scrollTo(0,0);
+}
+function showSub(name){
+  $("c-main").className="sub"+(name==="main"?" on":"");
+  $("c-pick").className="sub"+(name==="pick"?" on":"");
+  window.scrollTo(0,0);
+}
+$("burger").addEventListener("click",function(){toggle(true)});
+$("overlay").addEventListener("click",function(){toggle(false)});
+$("close1").addEventListener("click",function(){toggle(false)});
+$("mi-prices").addEventListener("click",function(){showPage("prices")});
+$("mi-calc").addEventListener("click",function(){showPage("calc")});
+$("mi-tier").addEventListener("click",function(){showPage("tier")});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")toggle(false)});
+
+/* ===== цены ===== */
+var rarity="Все";
+var rarities=["Все"];
+ITEMS.forEach(function(i){if(rarities.indexOf(grp(i))<0)rarities.push(grp(i))});
+function drawChips(){
+  $("chips").innerHTML=rarities.map(function(r){return '<button type="button" class="chip'+(r===rarity?" on":"")+'" data-r="'+r+'">'+r+'</button>'}).join("");
+}
+$("chips").addEventListener("click",function(e){
+  var b=e.target.closest(".chip");if(!b)return;
+  rarity=b.getAttribute("data-r");drawChips();render();
+});
+function render(){
+  var term=$("q").value.trim().toLowerCase();
+  var r=ITEMS.filter(function(i){
+    return (rarity==="Все"||grp(i)===rarity)&&label(i).toLowerCase().indexOf(term)>=0;
+  });
+  var m=$("s").value;
+  if(m==="asc")r.sort(function(a,b){return a.price-b.price});
+  else if(m==="desc")r.sort(function(a,b){return b.price-a.price});
+  else r.sort(function(a,b){return a.name.localeCompare(b.name)||a.price-b.price});
+  $("count").textContent=r.length+" шт.";
+  $("list").innerHTML=r.length?r.map(function(i,n){
+    return '<div class="card" style="--c:'+(COLORS[i.rarity]||"#8b6cff")+';animation-delay:'+(n*40)+'ms"><div class="rank">'+(n+1)+'</div><div class="info"><div class="name">'+esc(i.name)+'</div><div class="tags">'+tags(i)+'</div></div><div class="price">'+fmt(i.price)+' 💎</div></div>';
+  }).join(""):'<div class="empty">Ничего не найдено</div>';
+}
+$("q").addEventListener("input",render);
+$("s").addEventListener("change",render);
+
+/* ===== калькулятор ===== */
+var side={give:[],get:[]};
+var pickSide="give";
+function fillPicks(){
+  $("pick-list").innerHTML=ITEMS.map(function(i,k){return {i:i,k:k}}).sort(function(a,b){return b.i.price-a.i.price}).map(function(o){
+    var i=o.i;
+    return '<button type="button" class="card pc" style="--c:'+(COLORS[i.rarity]||"#8b6cff")+'" data-k="'+o.k+'"><div class="info"><div class="name">'+esc(i.name)+'</div><div class="tags">'+tags(i)+'</div></div><div class="price">'+fmt(i.price)+' 💎</div></button>';
+  }).join("");
+}
+function sum(a){return a.reduce(function(t,x){return t+ITEMS[x.i].price*x.n},0)}
+function calc(){
+  ["give","get"].forEach(function(k){
+    $("l-"+k).innerHTML=side[k].length?side[k].map(function(x,idx){
+      return '<div class="line"><div class="ln">'+esc(label(ITEMS[x.i]))+'<small>'+fmt(ITEMS[x.i].price*x.n)+' 💎</small></div><div class="qty"><button type="button" data-k="'+k+'" data-x="'+idx+'" data-d="-1" aria-label="Меньше">−</button><b>'+x.n+'</b><button type="button" data-k="'+k+'" data-x="'+idx+'" data-d="1" aria-label="Больше">+</button></div></div>';
+    }).join(""):'<div class="none">Пока пусто</div>';
+    $("t-"+k).textContent=fmt(sum(side[k]))+" 💎";
+  });
+  var g=sum(side.give),r=sum(side.get),d=r-g,res=$("res");
+  if(!g&&!r){res.className="res";res.textContent="Добавьте предметы, чтобы сравнить";return}
+  if(d===0){res.className="res even";res.textContent="⚖️ Честный обмен";return}
+  var ps=g?" ("+Math.round(Math.abs(d)/g*100)+"%)":"";
+  if(d>0){res.className="res win";res.textContent="✅ Выгодно: вы получаете на "+fmt(d)+" 💎 больше"+ps}
+  else{res.className="res lose";res.textContent="❌ Невыгодно: вы теряете "+fmt(-d)+" 💎"+ps}
+}
+function addItem(i){
+  var k=pickSide,f=null;
+  side[k].forEach(function(x){if(x.i===i)f=x});
+  if(f)f.n++;else side[k].push({i:i,n:1});
+  calc();
+}
+$("a-give").addEventListener("click",function(){pickSide="give";$("pick-title").textContent="Что вы отдаёте";showSub("pick")});
+$("a-get").addEventListener("click",function(){pickSide="get";$("pick-title").textContent="Что вам дают";showSub("pick")});
+$("pick-list").addEventListener("click",function(e){
+  var b=e.target.closest("[data-k]");if(!b)return;
+  addItem(parseInt(b.getAttribute("data-k"),10));showSub("main");
+});
+$("pick-back").addEventListener("click",function(){showSub("main")});
+function qtyClick(e){
+  var b=e.target.closest("[data-d]");if(!b)return;
+  var arr=side[b.getAttribute("data-k")],idx=parseInt(b.getAttribute("data-x"),10);
+  arr[idx].n+=parseInt(b.getAttribute("data-d"),10);
+  if(arr[idx].n<1)arr.splice(idx,1);
+  calc();
+}
+$("l-give").addEventListener("click",qtyClick);
+$("l-get").addEventListener("click",qtyClick);
+$("reset").addEventListener("click",function(){side.give=[];side.get=[];calc()});
+
+/* ===== тир-лист ===== */
+var TIERS=[["S",80,"#ff4d6d"],["A",60,"#ff9f43"],["B",40,"#ffd84d"],["C",20,"#3ddc97"],["D",0,"#5b8def"]];
+function tierScore(i,w,lo,hi){
+  var norm=hi>lo?(Math.log(i.price)-lo)/(hi-lo):0;
+  var t=trendOf(i),tv=t==="up"?1:(t==="down"?0:0.5);
+  return norm*w+tv*(100-w);
+}
+function drawTier(){
+  var w=parseInt($("tw").value,10);
+  $("tw-l").textContent="Цена "+w+"% · Динамика "+(100-w)+"%";
+  var lg=ITEMS.map(function(i){return Math.log(i.price)});
+  var lo=Math.min.apply(null,lg),hi=Math.max.apply(null,lg);
+  var rows=TIERS.map(function(t){return {t:t,items:[]}});
+  ITEMS.map(function(i){return {i:i,s:tierScore(i,w,lo,hi)}}).sort(function(a,b){return b.s-a.s}).forEach(function(o){
+    for(var k=0;k<TIERS.length;k++){if(o.s>=TIERS[k][1]){rows[k].items.push(o);break}}
+  });
+  $("tier-rows").innerHTML=rows.map(function(r){
+    return '<div class="trow"><div class="tl" style="background:'+r.t[2]+'">'+r.t[0]+'</div><div class="tit">'+(r.items.length?r.items.map(function(o){var i=o.i,tt=TREND[trendOf(i)];return '<div class="tu"><b>'+esc(label(i))+'</b><small>'+fmt(i.price)+' 💎 '+(tt?tt[0]:"")+'</small></div>'}).join(""):'<span class="none">Пусто</span>')+'</div></div>';
+  }).join("");
+}
+$("tw").addEventListener("input",drawTier);
+
+drawChips();render();fillPicks();calc();
+</script>
+</body>
+</html>
